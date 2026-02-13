@@ -1,62 +1,51 @@
-# Makefile for Inception project
-# This Makefile automates building and managing Docker containers
 
-# Define the path to docker-compose.yml
-COMPOSE_FILE = srcs/docker-compose.yml
+DATA_PATH = /home/ahmad/data
+DB_STORAGE = $(DATA_PATH)/mariadb
+WP_STORAGE = $(DATA_PATH)/wordpress
 
-# Define the data directory on the host machine
-DATA_DIR = /home/ahmad/data
 
-# Color codes for output
-GREEN = \033[0;32m
-RED = \033[0;31m
-NC = \033[0m # No Color
+all: setup build up
 
-# Default target: build and start all services
-all: build up
 
-# Build all Docker images defined in docker-compose.yml
+setup:
+	@mkdir -p $(DB_STORAGE) $(WP_STORAGE)
+
+# Compile all container images
 build:
-	@echo "$(GREEN)Building Docker images...$(NC)"
-	@mkdir -p $(DATA_DIR)/wordpress
-	@mkdir -p $(DATA_DIR)/mariadb
-	docker-compose -f $(COMPOSE_FILE) build
+	@docker compose -f ./srcs/docker-compose.yml build
 
-# Start all containers in detached mode
+rebuild:
+	@docker compose -f ./srcs/docker-compose.yml build --no-cache
+
+# Launch all services in background (detached mode)
 up:
-	@echo "$(GREEN)Starting containers...$(NC)"
-	docker-compose -f $(COMPOSE_FILE) up -d
+	@docker compose -f ./srcs/docker-compose.yml up -d
 
-# Stop all running containers
+# Gracefully stop all containers
 down:
-	@echo "$(RED)Stopping containers...$(NC)"
-	docker-compose -f $(COMPOSE_FILE) down
+	@docker compose -f ./srcs/docker-compose.yml down
 
-# Stop containers and remove volumes
-clean:
-	@echo "$(RED)Stopping containers and removing volumes...$(NC)"
-	docker-compose -f $(COMPOSE_FILE) down -v
 
-# Remove all containers, volumes, and images
-fclean: clean
-	@echo "$(RED)Removing all Docker images...$(NC)"
-	docker-compose -f $(COMPOSE_FILE) down -v --rmi all
-	@sudo rm -rf $(DATA_DIR)/wordpress
-	@sudo rm -rf $(DATA_DIR)/mariadb
-
-# Rebuild everything from scratch
+# Nuclear option: destroy and rebuild everything
 re: fclean all
 
-# Show status of containers
-status:
-	@echo "$(GREEN)Container status:$(NC)"
-	docker-compose -f $(COMPOSE_FILE) ps
+# Remove containers and Docker volumes
+clean:
+	@docker compose -f ./srcs/docker-compose.yml down --volumes
 
-# Show logs from all containers
+# Total annihilation - removes everything including host data
+fclean:
+	@docker compose -f ./srcs/docker-compose.yml down --volumes --rmi all 2>/dev/null || true
+	@sudo rm -rf $(DB_STORAGE) $(WP_STORAGE)
+
+
+# Stream logs from all containers
 logs:
-	docker-compose -f $(COMPOSE_FILE) logs -f
+	@docker compose -f ./srcs/docker-compose.yml logs -f
 
-# Restart all containers
-restart: down up
+# Quick status check
+status:
+	@docker compose -f ./srcs/docker-compose.yml ps
 
-.PHONY: all build up down clean fclean re status logs restart
+
+.PHONY: all setup build rebuild up down re clean fclean logs status

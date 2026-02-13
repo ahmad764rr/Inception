@@ -1,47 +1,63 @@
-# WordPress Dockerfile
-# Uses Debian and installs PHP-FPM with WordPress
+# WordPress + PHP-FPM Container
+# Purpose: Runs WordPress CMS with PHP-FPM processor
+# NO NGINX here - NGINX runs in separate container
+# Uses Debian 11 (Bullseye) - penultimate stable as per subject requirements
 
-# Use Debian Bullseye (penultimate stable version)
-FROM debian:bullseye
+FROM debian:11
 
-# Install PHP-FPM and required PHP extensions for WordPress
-RUN apt-get update && apt-get install -y \
-    php7.4-fpm \
-    php7.4-mysql \
-    php7.4-curl \
-    php7.4-gd \
-    php7.4-intl \
-    php7.4-mbstring \
-    php7.4-soap \
-    php7.4-xml \
-    php7.4-xmlrpc \
-    php7.4-zip \
-    curl \
+# Install PHP-FPM and all WordPress dependencies
+# php-fpm = FastCGI Process Manager for PHP
+# php-mysql = needed to connect to MariaDB
+# php-curl, php-gd, etc. = WordPress requirements
+# mariadb-client = needed to test database connectivity
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    php php-fpm php-cli php-mysql php-curl php-gd php-mbstring \
+    php-xml php-zip php-intl php-bcmath php-opcache \
+    curl wget ca-certificates \
     mariadb-client \
     && rm -rf /var/lib/apt/lists/*
 
-# Download and install WP-CLI (WordPress Command Line Interface)
-# This tool helps automate WordPress installation and configuration
-RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && \
-    chmod +x wp-cli.phar && \
-    mv wp-cli.phar /usr/local/bin/wp
+# Install WP-CLI (WordPress Command Line Interface)
+# This allows us to automate WordPress installation and configuration
+# We download it, make it executable, and move it to system path
+RUN curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar \
+    && chmod +x wp-cli.phar \
+    && mv wp-cli.phar /usr/local/bin/wp
 
-# Copy PHP-FPM configuration
-COPY conf/www.conf /etc/php/7.4/fpm/pool.d/www.conf
+# Create required directories
+# /var/www/html = WordPress root directory
+# /run/php = PHP-FPM runtime directory
+# Set proper ownership and permissions
+RUN mkdir -p /var/www/html /run/php \
+    && chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html /run/php
 
-# Copy WordPress initialization script
-COPY tools/setup-wordpress.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/setup-wordpress.sh
+# Configure PHP-FPM to listen on TCP port 9000 instead of Unix socket
+# This is REQUIRED because NGINX runs in a different container
+# Unix sockets don't work across containers, TCP does
+# We use sed to modify the PHP-FPM pool configuration
+RUN sed -i 's/listen = \/run\/php\/php.*\.sock/listen = 0.0.0.0:9000/' /etc/php/*/fpm/pool.d/www.conf \
+    && sed -i 's/;listen.owner = www-data/listen.owner = www-data/' /etc/php/*/fpm/pool.d/www.conf \
+    && sed -i 's/;listen.group = www-data/listen.group = www-data/' /etc/php/*/fpm/pool.d/www.conf \
+    && sed -i 's/;listen.mode = 0660/listen.mode = 0660/' /etc/php/*/fpm/pool.d/www.conf \
+    && sed -i 's/;clear_env = no/clear_env = no/' /etc/php/*/fpm/pool.d/www.conf
 
-# Create directory for WordPress files
-RUN mkdir -p /var/www/html && \
-    chown -R www-data:www-data /var/www/html
-
-# Expose PHP-FPM port
-EXPOSE 9000
-
-# Set working directory
+# Set WordPress directory as working directory
 WORKDIR /var/www/html
 
-# Run WordPress setup script as entrypoint
-ENTRYPOINT ["/usr/local/bin/setup-wordpress.sh"]
+# Copy entrypoint script that will:
+# 1. Download WordPress core files
+# 2. Configure database connection
+# 3. Install WordPress
+# 4. Create users
+# 5. Start PHP-FPM
+COPY tools/wp-entrypoint.sh /usr/local/bin/wp-entrypoint.sh
+RUN chmod +x /usr/local/bin/wp-entrypoint.sh
+
+# Expose port 9000 (PHP-FPM FastCGI)
+# This is only exposed to other containers, NOT to the host
+EXPOSE 9000
+
+# Run entrypoint script as PID 1
+ENTRYPOINT ["/usr/local/bin/wp-entrypoint.sh"]
+

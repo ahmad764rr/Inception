@@ -1,32 +1,41 @@
-# NGINX Dockerfile
-# Uses Debian as base and installs NGINX with SSL support
+# NGINX Web Server Container
+# Purpose: Acts as reverse proxy and SSL termination point
+# This is the ONLY container exposed to the host (port 443)
+# Uses Debian 11 (Bullseye) - penultimate stable as per subject requirements
 
-# Use Debian Bullseye (penultimate stable version)
-FROM debian:bullseye
+FROM debian:11
 
-# Install NGINX and OpenSSL for certificate generation
-RUN apt-get update && apt-get install -y \
+# Install NGINX web server and OpenSSL for certificate generation
+# --no-install-recommends keeps image size smaller by avoiding suggested packages
+# Clean apt lists after install to reduce image size
+RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     openssl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy NGINX configuration
+# Create directories for SSL certificates and site configurations
+RUN mkdir -p /etc/nginx/ssl /etc/nginx/conf.d
+
+# Copy our custom NGINX configurations
+# nginx.conf = main server config
+# default.conf = site-specific config with TLS settings
 COPY conf/nginx.conf /etc/nginx/nginx.conf
-COPY conf/default.conf /etc/nginx/sites-available/default
+COPY conf/default.conf /etc/nginx/conf.d/default.conf
 
-# Copy script to generate SSL certificates
-COPY tools/setup-ssl.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/setup-ssl.sh
+# Copy helper scripts
+# setup-ssl.sh = generates self-signed certificate
+# nginx-entrypoint.sh = initializes and starts NGINX
+COPY tools/setup-ssl.sh /usr/local/bin/setup-ssl.sh
+COPY tools/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
 
-# Create directory for SSL certificates
-RUN mkdir -p /etc/nginx/ssl
+# Make scripts executable
+RUN chmod +x /usr/local/bin/setup-ssl.sh /usr/local/bin/nginx-entrypoint.sh
 
-# Generate self-signed SSL certificate
-RUN /usr/local/bin/setup-ssl.sh
-
-# Expose HTTPS port
+# Expose port 443 (HTTPS) - this is the only port published to host
+# Port 80 (HTTP) is intentionally NOT exposed per subject requirements
 EXPOSE 443
 
-# Start NGINX in the foreground (as PID 1)
-# The daemon off directive keeps NGINX running in the foreground
-CMD ["nginx", "-g", "daemon off;"]
+# Run entrypoint script as PID 1
+# This ensures proper signal handling and container lifecycle management
+ENTRYPOINT ["/usr/local/bin/nginx-entrypoint.sh"]
+
