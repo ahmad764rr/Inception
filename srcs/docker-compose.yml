@@ -1,0 +1,84 @@
+# Docker Compose configuration for Inception project
+# This file orchestrates the deployment of NGINX, WordPress, and MariaDB containers
+
+version: '3.8'
+
+# Define named volumes for persistent data storage
+volumes:
+  wordpress_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/ahmad/data/wordpress
+  
+  mariadb_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/ahmad/data/mariadb
+
+# Define a custom network for container communication
+networks:
+  inception:
+    driver: bridge
+
+services:
+  # MariaDB database service
+  mariadb:
+    container_name: mariadb
+    build:
+      context: ./requirements/mariadb
+      dockerfile: Dockerfile
+    image: mariadb:inception
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - inception
+    env_file:
+      - .env
+    restart: always
+    # Expose port 3306 internally to the network only (not to host)
+    expose:
+      - "3306"
+
+  # WordPress with PHP-FPM service
+  wordpress:
+    container_name: wordpress
+    build:
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
+    image: wordpress:inception
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - inception
+    depends_on:
+      - mariadb
+    env_file:
+      - .env
+    restart: always
+    # Expose port 9000 internally to the network only (for PHP-FPM)
+    expose:
+      - "9000"
+
+  # NGINX web server service
+  nginx:
+    container_name: nginx
+    build:
+      context: ./requirements/nginx
+      dockerfile: Dockerfile
+    image: nginx:inception
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - inception
+    depends_on:
+      - wordpress
+    env_file:
+      - .env
+    restart: always
+    # Map port 443 on host to port 443 in container (HTTPS only)
+    ports:
+      - "443:443"
