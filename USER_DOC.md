@@ -8,7 +8,7 @@ The Inception infrastructure provides the following services:
 
 ### 1. WordPress Website
 - **Purpose**: Content management system for creating and managing website content
-- **Access**: Available via web browser at `https://ahmad.42.fr`
+- **Access**: Available via web browser at `https://ahramada.42.fr`
 - **Features**: 
   - Full WordPress CMS capabilities
   - Media library for images and files
@@ -40,7 +40,7 @@ This command will:
 1. Build all Docker images (if not already built)
 2. Create necessary volumes
 3. Start all containers
-4. Make the website available at `https://ahmad.42.fr`
+4. Make the website available at `https://ahramada.42.fr`
 
 The first startup may take a few minutes as WordPress is downloaded and configured.
 
@@ -60,13 +60,13 @@ This stops all containers but preserves your data in the volumes.
 
 1. Ensure the services are running (`make status` to check)
 2. Open your web browser
-3. Navigate to: `https://ahmad.42.fr`
+3. Navigate to: `https://ahramada.42.fr`
 4. Accept the security warning (self-signed certificate)
 5. You should see the WordPress homepage
 
 ### Accessing the Administration Panel
 
-1. Go to: `https://ahmad.42.fr/wp-admin`
+1. Go to: `https://ahramada.42.fr/wp-admin`
 2. Log in with admin credentials:
    - **Username**: `wpuser`
    - **Password**: `wppass123` (default - check credentials file if changed)
@@ -99,12 +99,12 @@ Credentials are stored in two locations:
 **WordPress Admin User**:
 - Username: `wpuser`
 - Password: `wppass123`
-- Email: `wpuser@ahmad.42.fr`
+- Email: `wpuser@ahramada.42.fr`
 
 **WordPress Regular User**:
 - Username: `regularuser`
 - Password: `regularpass123`
-- Email: `regularuser@ahmad.42.fr`
+- Email: `regularuser@ahramada.42.fr`
 
 **Database**:
 - User: `wpdbuser`
@@ -151,7 +151,7 @@ To stop viewing logs, press `Ctrl+C`.
 ### Health Checks
 
 **Check if website is accessible**:
-1. Open browser to `https://ahmad.42.fr`
+1. Open browser to `https://ahramada.42.fr`
 2. Page should load without connection errors
 
 **Check if database is running**:
@@ -165,7 +165,7 @@ To stop viewing logs, press `Ctrl+C`.
 
 ### Creating a Blog Post
 
-1. Access the admin panel (`https://ahmad.42.fr/wp-admin`)
+1. Access the admin panel (`https://ahramada.42.fr/wp-admin`)
 2. Log in with admin credentials
 3. Navigate to **Posts → Add New**
 4. Enter your title and content
@@ -201,16 +201,16 @@ sudo tar -czf mariadb-backup-$(date +%Y%m%d).tar.gz /home/ahmad/data/mariadb
 
 ### Website Not Loading
 
-**Problem**: Cannot access `https://ahmad.42.fr`
+**Problem**: Cannot access `https://ahramada.42.fr`
 
 **Solutions**:
 1. Check containers are running: `make status`
 2. If stopped, start them: `make up`
 3. Check if domain is in `/etc/hosts`:
    ```bash
-   grep ahmad.42.fr /etc/hosts
+   grep ahramada.42.fr /etc/hosts
    ```
-   Should show: `127.0.0.1 ahmad.42.fr`
+   Should show: `127.0.0.1 ahramada.42.fr`
 4. Check logs: `make logs`
 
 ### SSL Certificate Warning

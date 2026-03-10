@@ -115,7 +115,7 @@ nano .env
 
 ```bash
 # Domain configuration
-DOMAIN_NAME=ahmad.42.fr
+DOMAIN_NAME=ahramada.42.fr
 
 # MySQL/MariaDB configuration
 MYSQL_ROOT_PASSWORD=rootpassword123
@@ -127,9 +127,9 @@ MYSQL_PASSWORD=userpassword123
 WP_TITLE=Inception Website
 WP_ADMIN_USER=wpuser
 WP_ADMIN_PASSWORD=wppass123
-WP_ADMIN_EMAIL=wpuser@ahmad.42.fr
+WP_ADMIN_EMAIL=wpuser@ahramada.42.fr
 WP_USER=regularuser
-WP_USER_EMAIL=regularuser@ahmad.42.fr
+WP_USER_EMAIL=regularuser@ahramada.42.fr
 WP_USER_PASSWORD=regularpass123
 ```
 
@@ -158,7 +158,7 @@ EOF
 Add domain to `/etc/hosts`:
 
 ```bash
-sudo sh -c 'echo "127.0.0.1 ahmad.42.fr" >> /etc/hosts'
+sudo sh -c 'echo "127.0.0.1 ahramada.42.fr" >> /etc/hosts'
 ```
 
 ### 5. Create Data Directories
@@ -629,7 +629,7 @@ docker-compose -f srcs/docker-compose.yml up -d nginx
 docker logs -f nginx
 
 # Test in browser
-curl -k https://ahmad.42.fr
+curl -k https://ahramada.42.fr
 ```
 
 ### Debugging

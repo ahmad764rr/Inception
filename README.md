@@ -40,7 +40,7 @@ All services run in isolated Docker containers, communicate through a custom Doc
 2. **Configure the domain name**:
    Add the following line to your `/etc/hosts` file:
    ```
-   127.0.0.1 ahmad.42.fr
+   127.0.0.1 ahramada.42.fr
    ```
 
 3. **Create data directories**:
@@ -57,7 +57,7 @@ All services run in isolated Docker containers, communicate through a custom Doc
 5. **Access the website**:
    Open your browser and navigate to:
    ```
-   https://ahmad.42.fr
+   https://ahramada.42.fr
    ```
    Note: You'll need to accept the self-signed certificate warning.
 
@@ -210,7 +210,7 @@ Default credentials (for testing only):
 
 ## Troubleshooting
 
-- **Cannot connect to https://ahmad.42.fr**: Check that you've added the domain to `/etc/hosts`
+- **Cannot connect to https://ahramada.42.fr**: Check that you've added the domain to `/etc/hosts`
 - **Certificate warnings**: This is expected with self-signed certificates; accept the warning in your browser
 - **Containers won't start**: Check logs with `make logs`
 - **Permission denied on volumes**: Ensure `/home/ahmad/data` directories exist and have proper permissions
